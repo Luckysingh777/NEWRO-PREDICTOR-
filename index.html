@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <title>NEWRO PREDICTOR ULTRA - Advanced Wingo 30s Predictor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --primary-light: #a78bfa;
+            --secondary: #3b82f6;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #facc15;
+            --dark: #0d0d1a;
+            --darker: #09090f;
+            --light: #d1c4e9;
+        }
+        
+        body {
+            font-family: 'El Messiri', sans-serif;
+            background-color: var(--dark);
+            color: var(--light);
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+        
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            opacity: 0.5;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'El Messiri', sans-serif;
+            color: #ffffff;
+            text-shadow: 0 0 10px rgba(167, 139, 250, 0.7);
+        }
+        
+        /* Heading Animation CSS from mc.html */
+        #appHeaderSvgContainer {
+            text-align: center;
+            margin: 1rem 0 2.5rem 0;
+        }
+
+        #appHeaderSvgContainer svg { 
+            width: 100%; 
+            max-width: 800px;
+            height: auto; 
+            margin: 0 auto; 
+            display: block; 
+        }
+
+        #appHeaderSvgContainer svg text {
+            font-family: 'El Messiri', sans-serif;
+            text-anchor: middle;
+            dominant-baseline: middle;
+            text-transform: uppercase;
+            animation: strokeAppHeader 5s infinite alternate;
+            stroke-width: 1.2;
+            stroke: #34d399; /* Updated to a matching color */
+            font-size: 140px;
+            fill: rgba(15, 23, 42, 0);
+            font-weight: 700;
+        }
+
+        @keyframes strokeAppHeader {
+            0% { fill: rgba(15, 23, 42, 0); stroke: #34d399; stroke-dashoffset: 25%; stroke-dasharray: 0 50%; stroke-width: 1.2; }
+            70% { fill: rgba(15, 23, 42, 0); stroke: #06b6d4; }
+            80% { fill: rgba(15, 23, 42, 0); stroke: #34d399; stroke-width: 2.5; }
+            100% { fill: #f1f5f9; stroke: rgba(14, 165, 233, 0); stroke-dashoffset: -25%; stroke-dasharray: 50% 0; stroke-width: 0; }
+        }
+        /* End Heading Animation CSS */
+
+        /* Card styles */
+        .card {
+            background-color: rgba(25, 25, 40, 0.7);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(167, 139, 250, 0.3);
+            box-shadow: 0 0 30px rgba(167, 139, 250, 0.15), 0 0 10px rgba(255, 255, 255, 0.05) inset;
+            transition: all 0.5s ease-in-out;
+        }
+        
+        /* Result boxes */
+        .result-box-big {
+            color: var(--secondary);
+            text-shadow: 0 0 10px rgba(59, 130, 246, 0.8);
+            background: rgba(30, 30, 50, 0.8);
+            border: 2px solid var(--secondary);
+        }
+        .result-box-small {
+            color: var(--danger);
+            text-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
+            background: rgba(30, 30, 50, 0.8);
+            border: 2px solid var(--danger);
+        }
+        
+        /* Trend indicators */
+        .trend-up {
+            color: var(--success);
+            text-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
+        }
+        .trend-down {
+            color: var(--danger);
+            text-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
+        }
+        .trend-neutral {
+            color: #9ca3af;
+        }
+        
+        /* Pattern indicators */
+        .pattern-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        .pattern-active {
+            background-color: var(--success);
+            box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
+        }
+        .pattern-inactive {
+            background-color: #4b5563;
+        }
+        
+        /* Navigation */
+        .navigation-bar {
+            background-color: rgba(25, 25, 40, 0.8);
+            backdrop-filter: blur(15px);
+            border-top: 1px solid rgba(167, 139, 250, 0.2);
+        }
+        
+        /* Chart container */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        
+        /* Pattern visualization */
+        .pattern-visualization {
+            display: flex;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        .pattern-node {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 5px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .pattern-node.big {
+            background-color: var(--secondary);
+            color: white;
+        }
+        .pattern-node.small {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        /* Professional animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        /* Tooltip styles */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            width: 200px;
+            background-color: rgba(30, 30, 50, 0.9);
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            border: 1px solid var(--primary-light);
+        }
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Responsive adjustments for SVG text */
+        @media (max-width: 768px) {
+            #appHeaderSvgContainer svg text { font-size: 100px; }
+        }
+        @media (max-width: 480px) {
+            #appHeaderSvgContainer svg text { font-size: 70px; }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Pop-up Modal (10 Wins) -->
+    <div id="notice-modal" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50 hidden">
+        <div class="bg-gray-800 rounded-xl p-6 max-w-md w-full mx-4 border-2 border-yellow-400 animate-fade-in">
+            <h3 class="text-xl font-bold mb-4 text-yellow-400 text-center">Important Notice</h3>
+            <p class="mb-6 text-gray-300 text-center">Please take a rest for 1 hour. 10 wins completed successfully! If you play more, we're not responsible for your loss.</p>
+            <p class="text-xs text-gray-500 text-center mb-4">Regards FLONIX ADMIN</p>
+            <button id="close-modal-btn" class="w-full bg-gradient-to-r from-purple-600 to-blue-500 text-white py-3 rounded-lg text-lg font-semibold hover:from-purple-700 hover:to-blue-600 transition-all">
+                I Understand
+            </button>
+        </div>
+    </div>
+
+    <!-- Win/Loss Notification Popup -->
+    <div id="notification-popup" class="fixed bottom-24 left-4 right-4 max-w-xs mx-auto bg-gray-800 text-white px-4 py-3 rounded-lg shadow-lg z-40 opacity-0 transition-opacity duration-300 hidden">
+        <!-- Text will be inserted here -->
+    </div>
+
+    <!-- Particle animation background -->
+    <div id="particles-js"></div>
+    
+    <!-- Main container -->
+    <div id="app-container" class="min-h-screen flex flex-col items-center justify-start p-4 pb-24 text-gray-200">
+        
+        <!-- Predictor Dashboard Page -->
+        <div id="dashboard-page" class="w-full max-w-2xl mx-auto page-content active animate-fade-in">
+            <header class="text-center mb-8 mt-4">
+                <!-- SVG Heading with the new animation -->
+                <div id="appHeaderSvgContainer">
+                    <svg viewBox="0 0 800 120">
+                        <text x="50%" y="50%">NEWRO PREDICTOR</text>
+                    </svg>
+                </div>
+                <p class="text-gray-400 font-medium">Advanced AI Wingo 30s Prediction System</p>
+            </header>
+
+            <div class="card rounded-2xl p-6 mb-6">
+                <header class="text-center mb-6">
+                    <h2 class="font-bold text-white tracking-wide text-2xl">Wingo (30s) AI Predictor</h2>
+                </header>
+                
+                <div class="bg-gray-900 rounded-xl p-6 text-center border border-gray-700">
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div>
+                            <p class="text-gray-400">NEXT PERIOD</p>
+                            <p id="wingo30s-period-number" class="text-3xl font-bold text-white">Loading...</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-400">TIME LEFT</p>
+                            <p id="wingo30s-timer" class="text-3xl font-bold text-white">--</p>
+                        </div>
+                    </div>
+                    
+                    <p class="text-gray-400 mb-2">NEXT PREDICTION</p>
+                    <div id="wingo30s-prediction-result" class="result-box text-5xl font-extrabold my-4 p-6 rounded-2xl">
+                        <i class="fas fa-satellite-dish animate-pulse"></i>
+                    </div>
+                    
+                    <!-- AI Confidence Meter -->
+                    <div class="mt-4">
+                        <p class="text-gray-400 mb-2">AI CONFIDENCE LEVEL</p>
+                        <div class="w-full bg-gray-800 rounded-full h-4 mb-1">
+                            <div id="ai-confidence-bar" class="h-4 rounded-full bg-gradient-to-r from-red-500 via-yellow-500 to-green-500" style="width: 0%"></div>
+                        </div>
+                        <p id="ai-confidence-text" class="text-sm">Analyzing patterns...</p>
+                    </div>
+                    
+                    <!-- Market Trend Indicator -->
+                    <div class="mt-6 grid grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-gray-400 mb-1">MARKET TREND</p>
+                            <p id="market-trend" class="text-xl font-bold">
+                                <span id="trend-indicator" class="trend-neutral">--</span>
+                            </p>
+                        </div>
+                        <div>
+                            <p class="text-gray-400 mb-1">TREND STRENGTH</p>
+                            <p id="trend-strength" class="text-xl font-bold">--</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Active Strategy -->
+                    <div class="mt-6">
+                        <p class="text-gray-400 mb-1">ACTIVE STRATEGY</p>
+                        <p id="active-strategy" class="text-lg font-semibold text-purple-400">Standard Analysis</p>
+                    </div>
+                    
+                    <!-- Active Patterns -->
+                    <div class="mt-4">
+                        <p class="text-gray-400 mb-2">ACTIVE PATTERNS</p>
+                        <div id="active-patterns" class="flex justify-center space-x-2">
+                            <span class="pattern-indicator pattern-inactive tooltip">
+                                <span class="tooltip-text">Zig-Zag Pattern (B,S,B,S)</span>
+                            </span>
+                            <span class="pattern-indicator pattern-inactive tooltip">
+                                <span class="tooltip-text">Dragon Pattern (B,B,B)</span>
+                            </span>
+                            <span class="pattern-indicator pattern-inactive tooltip">
+                                <span class="tooltip-text">Double Pattern (B,B,S,S)</span>
+                            </span>
+                            <span class="pattern-indicator pattern-inactive tooltip">
+                                <span class="tooltip-text">Sum Digit Trick</span>
+                            </span>
+                            <span class="pattern-indicator pattern-inactive tooltip">
+                                <span class="tooltip-text">Loss Streak</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Stats -->
+            <div class="grid grid-cols-3 gap-4 mb-6">
+                <div class="card rounded-xl p-4 text-center">
+                    <p class="text-gray-400 text-sm">WINS</p>
+                    <p id="quick-wins" class="text-2xl font-bold text-green-500">0</p>
+                </div>
+                <div class="card rounded-xl p-4 text-center">
+                    <p class="text-gray-400 text-sm">LOSSES</p>
+                    <p id="quick-losses" class="text-2xl font-bold text-red-500">0</p>
+                </div>
+                <div class="card rounded-xl p-4 text-center">
+                    <p class="text-gray-400 text-sm">ACCURACY</p>
+                    <p id="quick-accuracy" class="text-2xl font-bold text-blue-400">0%</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- My Prediction History Page -->
+        <div id="history-page" class="w-full max-w-2xl mx-auto page-content hidden animate-fade-in">
+            <div class="card rounded-2xl p-6 mt-4">
+                <header class="text-center mb-6">
+                    <h2 class="font-bold text-white tracking-wide text-2xl">PREDICTION HISTORY</h2>
+                </header>
+                
+                <div class="bg-gray-900 rounded-xl p-6 border border-gray-700">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="border-b border-gray-600">
+                                    <th class="py-3 px-2 text-gray-400 font-medium">Period</th>
+                                    <th class="py-3 px-2 text-gray-400 font-medium text-center">Prediction</th>
+                                    <th class="py-3 px-2 text-gray-400 font-medium text-center">Actual</th>
+                                    <th class="py-3 px-2 text-gray-400 font-medium text-center">Status</th>
+                                    <th class="py-3 px-2 text-gray-400 font-medium text-center">Confidence</th>
+                                </tr>
+                            </thead>
+                            <tbody id="wingo30s-my-predictions-table" class="text-gray-200">
+                                <!-- Predictions will be rendered here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="loading-spinner-30s-predictions" class="text-center mt-6 hidden">
+                        <i class="fas fa-circle-notch fa-spin text-purple-400 text-3xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analysis Dashboard Page -->
+        <div id="analysis-page" class="w-full max-w-2xl mx-auto page-content hidden animate-fade-in">
+            <div class="card rounded-2xl p-6 mt-4">
+                <header class="text-center mb-6">
+                    <h2 class="font-bold text-white tracking-wide text-2xl">ANALYTICS DASHBOARD</h2>
+                </header>
+                
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <div class="card rounded-xl p-4 text-center">
+                        <p class="text-gray-400 text-sm">WINS</p>
+                        <p id="analysis-wins" class="text-3xl font-bold text-green-500">0</p>
+                    </div>
+                    <div class="card rounded-xl p-4 text-center">
+                        <p class="text-gray-400 text-sm">LOSSES</p>
+                        <p id="analysis-losses" class="text-3xl font-bold text-red-500">0</p>
+                    </div>
+                </div>
+                
+                <div class="card rounded-xl p-4 mb-6">
+                    <h3 class="text-lg text-white mb-4 text-center">PREDICTION ACCURACY</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-gray-400 text-sm mb-2">LAST 5 ROUNDS</p>
+                            <div class="w-full h-4 bg-gray-800 rounded-full relative overflow-hidden">
+                                <div id="analysis-last5-accuracy-bar" class="h-full rounded-full bg-blue-500" style="width: 0%"></div>
+                                <span id="analysis-last5-accuracy-text" class="absolute inset-0 flex items-center justify-center text-xs font-bold text-white">0%</span>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-gray-400 text-sm mb-2">LAST 10 ROUNDS</p>
+                            <div class="w-full h-4 bg-gray-800 rounded-full relative overflow-hidden">
+                                <div id="analysis-last10-accuracy-bar" class="h-full rounded-full bg-blue-500" style="width: 0%"></div>
+                                <span id="analysis-last10-accuracy-text" class="absolute inset-0 flex items-center justify-center text-xs font-bold text-white">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card rounded-xl p-4 mb-6">
+                    <h3 class="text-lg text-white mb-4 text-center">TREND ANALYSIS</h3>
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <p class="text-gray-400 text-sm">CURRENT TREND</p>
+                            <p id="analysis-current-trend" class="text-2xl font-bold mt-1">--</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-400 text-sm">TREND DURATION</p>
+                            <p id="analysis-trend-duration" class="text-2xl font-bold mt-1">--</p>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="trend-chart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="card rounded-xl p-4">
+                    <h3 class="text-lg text-white mb-4 text-center">PATTERN FREQUENCY</h3>
+                    <div class="chart-container">
+                        <canvas id="pattern-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Patterns Page -->
+        <div id="patterns-page" class="w-full max-w-2xl mx-auto page-content hidden animate-fade-in">
+            <div class="card rounded-2xl p-6 mt-4">
+                <header class="text-center mb-6">
+                    <h2 class="font-bold text-white tracking-wide text-2xl">PATTERN DETECTION</h2>
+                </header>
+                
+                <div class="space-y-6">
+                    <!-- Zig-Zag Pattern -->
+                    <div class="card rounded-xl p-4">
+                        <h3 class="text-lg font-bold text-white mb-3 flex items-center">
+                            <span class="pattern-indicator pattern-active mr-2"></span>
+                            Zig-Zag Pattern
+                        </h3>
+                        <p class="text-gray-400 mb-3">Alternates between BIG and SMALL results (B, S, B, S, B, S)</p>
+                        <div class="pattern-visualization">
+                            <div class="pattern-node big">B</div>
+                            <div class="pattern-node small">S</div>
+                            <div class="pattern-node big">B</div>
+                            <div class="pattern-node small">S</div>
+                            <div class="pattern-node big">B</div>
+                        </div>
+                        <div class="mt-3">
+                            <p class="text-gray-400"><span class="font-bold text-white">When detected:</span> Follow the pattern with opposite of last result</p>
+                            <p class="text-gray-400"><span class="font-bold text-white">Current Status:</span> <span id="zigzag-status" class="font-bold">Not detected</span></p>
+                        </div>
+                    </div>
+                    
+                    <!-- Dragon Pattern -->
+                    <div class="card rounded-xl p-4">
+                        <h3 class="text-lg font-bold text-white mb-3 flex items-center">
+                            <span class="pattern-indicator pattern-active mr-2"></span>
+                            Dragon Pattern
+                        </h3>
+                        <p class="text-gray-400 mb-3">Three or more BIG results in a row (B, B, B, B)</p>
+                        <div class="pattern-visualization">
+                            <div class="pattern-node big">B</div>
+                            <div class="pattern-node big">B</div>
+                            <div class="pattern-node big">B</div>
+                            <div class="pattern-node big">B</div>
+                        </div>
+                        <div class="mt-3">
+                            <p class="text-gray-400"><span class="font-bold text-white">When detected:</span> Continue predicting BIG until pattern breaks</p>
+                            <p class="text-gray-400"><span class="font-bold text-white">Current Status:</span> <span id="dragon-status" class="font-bold">Not detected</span></p>
+                        </div>
+                    </div>
+                    
+                    <!-- Double Pattern -->
+                    <div class="card rounded-xl p-4">
+                        <h3 class="text-lg font-bold text-white mb-3 flex items-center">
+                            <span class="pattern-indicator pattern-active mr-2"></span>
+                            Double Pattern
+                        </h3>
+                        <p class="text-gray-400 mb-3">Two BIG followed by two SMALL (B, B, S, S, B, B)</p>
+                        <div class="pattern-visualization">
+                            <div class="pattern-node big">B</div>
+                            <div class="pattern-node big">B</div>
+                            <div class="pattern-node small">S</div>
+                            <div class="pattern-node small">S</div>
+                            <div class="pattern-node big">B</div>
+                        </div>
+                        <div class="mt-3">
+                            <p class="text-gray-400"><span class="font-bold text-white">When detected:</span> Follow the sequence pattern</p>
+                            <p class="text-gray-400"><span class="font-bold text-white">Current Status:</span> <span id="double-status" class="font-bold">Not detected</span></p>
+                        </div>
+                    </div>
+                    
+                    <!-- Sum Digit Trick -->
+                    <div class="card rounded-xl p-4">
+                        <h3 class="text-lg font-bold text-white mb-3 flex items-center">
+                            <span class="pattern-indicator pattern-active mr-2"></span>
+                            Sum Digit Trick
+                        </h3>
+                        <p class="text-gray-400 mb-3">Sum last 10 results to single digit (0-4 = SMALL, 5-9 = BIG)</p>
+                        <div class="grid grid-cols-2 gap-4 mt-3">
+                            <div>
+                                <p class="text-gray-400">Last 10 Sum:</p>
+                                <p id="sum-digit-value" class="text-xl font-bold">--</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-400">Prediction:</p>
+                                <p id="sum-digit-prediction" class="text-xl font-bold">--</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Loss Streak Strategy -->
+                    <div class="card rounded-xl p-4">
+                        <h3 class="text-lg font-bold text-white mb-3 flex items-center">
+                            <span class="pattern-indicator pattern-active mr-2"></span>
+                            Loss Streak Strategy
+                        </h3>
+                        <p class="text-gray-400 mb-3">After 2 consecutive losses, repeat the same prediction</p>
+                        <div class="grid grid-cols-2 gap-4 mt-3">
+                            <div>
+                                <p class="text-gray-400">Current Streak:</p>
+                                <p id="loss-streak-count" class="text-xl font-bold">0</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-400">Status:</p>
+                                <p id="loss-streak-status" class="text-xl font-bold">Inactive</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <div class="navigation-bar fixed bottom-0 left-0 right-0 py-4 shadow-lg z-30">
+        <div class="flex justify-around items-center max-w-md mx-auto">
+            <button class="nav-link flex flex-col items-center active" data-page="dashboard-page">
+                <i class="fas fa-home text-2xl nav-icon"></i>
+                <span class="text-xs mt-1 font-medium">Predictor</span>
+            </button>
+            <button class="nav-link flex flex-col items-center" data-page="history-page">
+                <i class="fas fa-history text-2xl nav-icon"></i>
+                <span class="text-xs mt-1 font-medium">History</span>
+            </button>
+            <button class="nav-link flex flex-col items-center" data-page="analysis-page">
+                <i class="fas fa-chart-pie text-2xl nav-icon"></i>
+                <span class="text-xs mt-1 font-medium">Analysis</span>
+            </button>
+            <button class="nav-link flex flex-col items-center" data-page="patterns-page">
+                <i class="fas fa-project-diagram text-2xl nav-icon"></i>
+                <span class="text-xs mt-1 font-medium">Patterns</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Particles.js script -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        // Configuration and Initialization
+        const API_URL_30S = "https://draw.ar-lottery01.com/WinGo/WinGo_30S/GetHistoryIssuePage.json?ts=";
+        
+        // App State
+        let appState = {
+            lastPeriod: null,
+            timerInterval: null,
+            fetchInterval: null,
+            predictionHistory: [],
+            pendingPrediction: null,
+            wins: 0,
+            losses: 0,
+            consecutiveWins: 0,
+            consecutiveLosses: 0,
+            blocked: false,
+            restartTimer: null,
+            notificationTimeout: null,
+            lastResults: [],
+            trendHistory: [],
+            currentTrend: null,
+            trendDuration: 0,
+            activePatterns: {
+                zigzag: false,
+                dragon: false,
+                double: false,
+                sumDigit: false,
+                lossStreak: false
+            },
+            charts: {
+                trendChart: null,
+                patternChart: null
+            }
+        };
+
+        // DOM Elements
+        const elements = {
+            noticeModal: document.getElementById('notice-modal'),
+            closeModalBtn: document.getElementById('close-modal-btn'),
+            predictionResult: document.getElementById('wingo30s-prediction-result'),
+            periodNumber: document.getElementById('wingo30s-period-number'),
+            timer: document.getElementById('wingo30s-timer'),
+            notificationPopup: document.getElementById('notification-popup'),
+            confidenceBar: document.getElementById('ai-confidence-bar'),
+            confidenceText: document.getElementById('ai-confidence-text'),
+            trendIndicator: document.getElementById('trend-indicator'),
+            trendStrength: document.getElementById('trend-strength'),
+            activeStrategy: document.getElementById('active-strategy'),
+            patternIndicators: document.getElementById('active-patterns').children,
+            quickWins: document.getElementById('quick-wins'),
+            quickLosses: document.getElementById('quick-losses'),
+            quickAccuracy: document.getElementById('quick-accuracy'),
+            historyTable: document.getElementById('wingo30s-my-predictions-table'),
+            analysisWins: document.getElementById('analysis-wins'),
+            analysisLosses: document.getElementById('analysis-losses'),
+            last5AccuracyBar: document.getElementById('analysis-last5-accuracy-bar'),
+            last5AccuracyText: document.getElementById('analysis-last5-accuracy-text'),
+            last10AccuracyBar: document.getElementById('analysis-last10-accuracy-bar'),
+            last10AccuracyText: document.getElementById('analysis-last10-accuracy-text'),
+            currentTrend: document.getElementById('analysis-current-trend'),
+            trendDuration: document.getElementById('analysis-trend-duration'),
+            zigzagStatus: document.getElementById('zigzag-status'),
+            dragonStatus: document.getElementById('dragon-status'),
+            doubleStatus: document.getElementById('double-status'),
+            sumDigitValue: document.getElementById('sum-digit-value'),
+            sumDigitPrediction: document.getElementById('sum-digit-prediction'),
+            lossStreakCount: document.getElementById('loss-streak-count'),
+            lossStreakStatus: document.getElementById('loss-streak-status')
+        };
+
+        // Initialize particles.js
+        document.addEventListener('DOMContentLoaded', function() {
+            particlesJS('particles-js', {
+                "particles": {
+                    "number": { "value": 80, "density": { "enable": true, "value_area": 800 } },
+                    "color": { "value": "#8b5cf6" },
+                    "shape": { "type": "star" },
+                    "opacity": { "value": 0.5, "random": true, "anim": { "enable": true, "speed": 1 } },
+                    "size": { "value": 2, "random": true },
+                    "line_linked": { "enable": true, "distance": 150, "color": "#a78bfa", "opacity": 0.4, "width": 1 },
+                    "move": { "enable": true, "speed": 1.5, "direction": "none" }
+                },
+                "interactivity": {
+                    "detect_on": "canvas",
+                    "events": {
+                        "onhover": { "enable": true, "mode": "repulse" },
+                        "onclick": { "enable": true, "mode": "push" },
+                        "resize": true
+                    }
+                }
+            });
+
+            // Initialize charts
+            initializeCharts();
+            
+            // Start the app
+            if (!appState.blocked) {
+                fetchWingo30sData();
+                startWingo30sTimer();
+                appState.fetchInterval = setInterval(fetchWingo30sData, 3000);
+            }
+            showPage('dashboard-page');
+        });
+
+        // Initialize Charts
+        function initializeCharts() {
+            const trendCtx = document.getElementById('trend-chart').getContext('2d');
+            appState.charts.trendChart = new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: Array(10).fill(''),
+                    datasets: [{
+                        label: 'Number Trend',
+                        data: [],
+                        borderColor: '#8b5cf6',
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { min: 0, max: 9, ticks: { color: '#9ca3af' } },
+                        x: { ticks: { color: '#9ca3af' } }
+                    }
+                }
+            });
+
+            const patternCtx = document.getElementById('pattern-chart').getContext('2d');
+            appState.charts.patternChart = new Chart(patternCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Zig-Zag', 'Dragon', 'Double', 'Sum Digit', 'Loss Streak'],
+                    datasets: [{
+                        label: 'Pattern Frequency',
+                        data: [0, 0, 0, 0, 0],
+                        backgroundColor: [
+                            'rgba(139, 92, 246, 0.7)',
+                            'rgba(59, 130, 246, 0.7)',
+                            'rgba(22, 163, 74, 0.7)',
+                            'rgba(234, 179, 8, 0.7)',
+                            'rgba(239, 68, 68, 0.7)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { color: '#9ca3af' } },
+                        x: { ticks: { color: '#9ca3af' } }
+                    }
+                }
+            });
+        }
+
+        // Update Charts
+        function updateCharts() {
+            // Update trend chart
+            if (appState.lastResults.length > 0) {
+                const last10 = appState.lastResults.slice(0, 10).reverse();
+                appState.charts.trendChart.data.labels = last10.map((_, i) => `Round ${i+1}`);
+                appState.charts.trendChart.data.datasets[0].data = last10;
+                appState.charts.trendChart.update();
+            }
+            
+            // Update pattern chart
+            const patternCounts = [0, 0, 0, 0, 0]; // Corresponds to the patterns in order
+            appState.predictionHistory.forEach(pred => {
+                if (pred.strategy === 'zigzag') patternCounts[0]++;
+                if (pred.strategy === 'dragon') patternCounts[1]++;
+                if (pred.strategy === 'double') patternCounts[2]++;
+                if (pred.strategy === 'sumdigit') patternCounts[3]++;
+                if (pred.strategy === 'lossstreak') patternCounts[4]++;
+            });
+            appState.charts.patternChart.data.datasets[0].data = patternCounts;
+            appState.charts.patternChart.update();
+        }
+
+        // Core Game Functions
+        function digitSum(n) {
+            while (n > 9) n = n.toString().split('').reduce((a,b) => a+parseInt(b), 0);
+            return n;
+        }
+
+        function getBiggSmallType(n) {
+            return n >= 5 ? "BIGG" : "SMALL";
+        }
+
+        // Sum Digit Trick Method
+        function sumDigitTrick(numbers) {
+            if (numbers.length < 10) return null;
+            
+            const last10 = numbers.slice(0, 10);
+            const sum = last10.reduce((a, b) => a + b, 0);
+            const singleDigit = digitSum(sum);
+            
+            elements.sumDigitValue.textContent = `${sum} → ${singleDigit}`;
+            
+            if (singleDigit >= 5) {
+                elements.sumDigitPrediction.textContent = "BIGG";
+                return { type: "BIGG", number: Math.floor(Math.random() * 5) + 5 };
+            } else {
+                elements.sumDigitPrediction.textContent = "SMALL";
+                return { type: "SMALL", number: Math.floor(Math.random() * 5) };
+            }
+        }
+
+        // Loss Streak Strategy
+        function checkLossStreak() {
+            if (appState.consecutiveLosses >= 2) {
+                appState.activePatterns.lossStreak = true;
+                elements.lossStreakStatus.textContent = "Active";
+                elements.lossStreakCount.textContent = appState.consecutiveLosses;
+                
+                // Get the last prediction that was a loss
+                const lastLoss = appState.predictionHistory.find(p => p.status === 'Loss');
+                if (lastLoss) {
+                    return {
+                        type: lastLoss.predictionType,
+                        number: lastLoss.predictionNumber,
+                        strategy: 'lossstreak'
+                    };
+                }
+            } else {
+                appState.activePatterns.lossStreak = false;
+                elements.lossStreakStatus.textContent = "Inactive";
+                elements.lossStreakCount.textContent = appState.consecutiveLosses;
+            }
+            return null;
+        }
+
+        // Pattern Detection
+        function detectPatterns(numbers) {
+            if (numbers.length < 5) return null;
+            
+            const patterns = {
+                zigzag: false,
+                dragon: false,
+                double: false
+            };
+            
+            // Check Zig-Zag pattern (alternating BIG/SMALL)
+            let zigzagCount = 0;
+            for (let i = 1; i < Math.min(6, numbers.length); i++) {
+                const prevType = getBiggSmallType(numbers[i-1]);
+                const currType = getBiggSmallType(numbers[i]);
+                if ((i % 2 === 1 && prevType !== currType) || (i % 2 === 0 && prevType === currType)) {
+                    zigzagCount++;
+                }
+            }
+            if (zigzagCount >= 4) {
+                patterns.zigzag = true;
+                const lastType = getBiggSmallType(numbers[0]);
+                return {
+                    type: lastType === 'BIGG' ? 'SMALL' : 'BIGG',
+                    number: lastType === 'BIGG' ? Math.floor(Math.random() * 5) : Math.floor(Math.random() * 5) + 5,
+                    strategy: 'zigzag'
+                };
+            }
+            
+            // Check Dragon pattern (3+ BIG in a row)
+            let dragonCount = 0;
+            for (let i = 0; i < Math.min(4, numbers.length); i++) {
+                if (getBiggSmallType(numbers[i]) === 'BIGG') dragonCount++;
+                else break;
+            }
+            if (dragonCount >= 3) {
+                patterns.dragon = true;
+                return {
+                    type: 'BIGG',
+                    number: Math.floor(Math.random() * 5) + 5,
+                    strategy: 'dragon'
+                };
+            }
+            
+            // Check Double pattern (2 BIG, 2 SMALL)
+            if (numbers.length >= 4) {
+                const type1 = getBiggSmallType(numbers[0]);
+                const type2 = getBiggSmallType(numbers[1]);
+                const type3 = getBiggSmallType(numbers[2]);
+                const type4 = getBiggSmallType(numbers[3]);
+                
+                if (type1 === type2 && type3 === type4 && type1 !== type3) {
+                    patterns.double = true;
+                    return {
+                        type: type3, // Opposite of the pair
+                        number: type3 === 'BIGG' ? Math.floor(Math.random() * 5) + 5 : Math.floor(Math.random() * 5),
+                        strategy: 'double'
+                    };
+                }
+            }
+            
+            // Update pattern indicators
+            elements.zigzagStatus.textContent = patterns.zigzag ? "Active" : "Not detected";
+            elements.dragonStatus.textContent = patterns.dragon ? "Active" : "Not detected";
+            elements.doubleStatus.textContent = patterns.double ? "Active" : "Not detected";
+            
+            return null;
+        }
+
+        // Market Trend Analysis
+        function analyzeMarketTrend(numbers) {
+            if (numbers.length < 3) return { direction: 'neutral', strength: 0 };
+            
+            // Simple trend detection
+            let upCount = 0, downCount = 0;
+            for (let i = 1; i < Math.min(5, numbers.length); i++) {
+                if (numbers[i-1] < numbers[i]) upCount++;
+                else if (numbers[i-1] > numbers[i]) downCount++;
+            }
+            
+            let direction = 'neutral';
+            let strength = 0;
+            
+            if (upCount > downCount + 1) {
+                direction = 'up';
+                strength = Math.min(100, upCount * 25);
+            } else if (downCount > upCount + 1) {
+                direction = 'down';
+                strength = Math.min(100, downCount * 25);
+            }
+            
+            // Update trend history
+            if (appState.currentTrend && appState.currentTrend.direction === direction) {
+                appState.trendDuration++;
+            } else {
+                appState.trendDuration = 1;
+                appState.currentTrend = { direction, strength };
+            }
+            
+            appState.trendHistory.unshift(direction);
+            if (appState.trendHistory.length > 10) appState.trendHistory.pop();
+            
+            return { direction, strength };
+        }
+
+        // Update UI Elements
+        function updateTrendUI(trend) {
+            if (trend.direction === 'up') {
+                elements.trendIndicator.className = 'trend-up';
+                elements.trendIndicator.textContent = 'UPTREND';
+                elements.trendStrength.textContent = `${trend.strength}%`;
+                elements.trendStrength.className = 'text-green-500';
+            } else if (trend.direction === 'down') {
+                elements.trendIndicator.className = 'trend-down';
+                elements.trendIndicator.textContent = 'DOWNTREND';
+                elements.trendStrength.textContent = `${trend.strength}%`;
+                elements.trendStrength.className = 'text-red-500';
+            } else {
+                elements.trendIndicator.className = 'trend-neutral';
+                elements.trendIndicator.textContent = 'NEUTRAL';
+                elements.trendStrength.textContent = `${trend.strength}%`;
+                elements.trendStrength.className = 'text-gray-400';
+            }
+            
+            // Update analysis page
+            if (appState.currentTrend) {
+                elements.currentTrend.textContent = appState.currentTrend.direction.toUpperCase();
+                elements.currentTrend.className = appState.currentTrend.direction === 'up' ? 'trend-up' : 
+                                                appState.currentTrend.direction === 'down' ? 'trend-down' : 'trend-neutral';
+                elements.trendDuration.textContent = appState.trendDuration;
+            }
+        }
+
+        function updatePatternIndicators(prediction) {
+            // Reset all indicators
+            for (let i = 0; i < elements.patternIndicators.length; i++) {
+                elements.patternIndicators[i].className = 'pattern-indicator pattern-inactive tooltip';
+            }
+            
+            // Activate the relevant indicator
+            if (prediction.strategy === 'zigzag') {
+                elements.patternIndicators[0].className = 'pattern-indicator pattern-active tooltip';
+                elements.activeStrategy.textContent = 'Zig-Zag Pattern';
+            } else if (prediction.strategy === 'dragon') {
+                elements.patternIndicators[1].className = 'pattern-indicator pattern-active tooltip';
+                elements.activeStrategy.textContent = 'Dragon Pattern';
+            } else if (prediction.strategy === 'double') {
+                elements.patternIndicators[2].className = 'pattern-indicator pattern-active tooltip';
+                elements.activeStrategy.textContent = 'Double Pattern';
+            } else if (prediction.strategy === 'sumdigit') {
+                elements.patternIndicators[3].className = 'pattern-indicator pattern-active tooltip';
+                elements.activeStrategy.textContent = 'Sum Digit Trick';
+            } else if (prediction.strategy === 'lossstreak') {
+                elements.patternIndicators[4].className = 'pattern-indicator pattern-active tooltip';
+                elements.activeStrategy.textContent = 'Loss Streak Strategy';
+            } else {
+                elements.activeStrategy.textContent = 'Standard Analysis';
+            }
+        }
+
+        function updateConfidenceMeter(confidence) {
+            elements.confidenceBar.style.width = `${confidence}%`;
+            
+            if (confidence >= 80) {
+                elements.confidenceText.className = 'text-sm text-green-400 font-bold';
+                elements.confidenceText.textContent = `High Confidence (${Math.round(confidence)}%)`;
+            } else if (confidence >= 60) {
+                elements.confidenceText.className = 'text-sm text-yellow-400 font-bold';
+                elements.confidenceText.textContent = `Moderate Confidence (${Math.round(confidence)}%)`;
+            } else {
+                elements.confidenceText.className = 'text-sm text-red-400 font-bold';
+                elements.confidenceText.textContent = `Low Confidence (${Math.round(confidence)}%)`;
+            }
+        }
+
+        function updatePredictionUI(predictionType, predictionNumber) {
+            elements.predictionResult.textContent = `${predictionType} ${predictionNumber}`;
+            elements.predictionResult.className = `result-box text-5xl font-extrabold my-4 p-6 rounded-2xl ${
+                predictionType === 'BIGG' ? 'result-box-big' : 'result-box-small'
+            }`;
+        }
+
+        // Core Prediction Logic
+        function getPrediction(list) {
+            // Extract last numbers
+            const lastNumbers = list.slice(0, 10).map(item => parseInt(item.number));
+            appState.lastResults = lastNumbers;
+            
+            // 1. Check loss streak strategy first (highest priority)
+            const lossStreakPrediction = checkLossStreak();
+            if (lossStreakPrediction) {
+                updatePatternIndicators(lossStreakPrediction);
+                updateConfidenceMeter(85);
+                return lossStreakPrediction;
+            }
+            
+            // 2. Check pattern detection
+            const patternPrediction = detectPatterns(lastNumbers);
+            if (patternPrediction) {
+                updatePatternIndicators(patternPrediction);
+                updateConfidenceMeter(80);
+                return patternPrediction;
+            }
+            
+            // 3. Sum digit trick method
+            const sumDigitPrediction = sumDigitTrick(lastNumbers);
+            if (sumDigitPrediction) {
+                sumDigitPrediction.strategy = 'sumdigit';
+                updatePatternIndicators(sumDigitPrediction);
+                updateConfidenceMeter(75);
+                return sumDigitPrediction;
+            }
+            
+            // 4. Standard prediction with trend analysis
+            const trend = analyzeMarketTrend(lastNumbers);
+            updateTrendUI(trend);
+            
+            const jackpot1 = lastNumbers[0];
+            const jackpot5 = lastNumbers[4];
+            const lastDigit = parseInt(list[0].issueNumber.slice(-1));
+            
+            let result = Math.abs(jackpot1 + jackpot5 - lastDigit);
+            if (result > 9) result = digitSum(result);
+            
+            // Adjust based on trend
+            if (trend.direction === 'up' && result < 5) {
+                result = (result + 5) % 10;
+            } else if (trend.direction === 'down' && result >= 5) {
+                result = (result - 5 + 10) % 10;
+            }
+            
+            const prediction = {
+                type: getBiggSmallType(result),
+                number: result,
+                strategy: 'standard'
+            };
+            
+            // Calculate confidence based on trend strength
+            const confidence = 50 + (trend.strength / 2);
+            updateConfidenceMeter(confidence);
+            updatePatternIndicators(prediction);
+            
+            return prediction;
+        }
+
+        // Data Fetching and Processing
+        async function fetchWingo30sData() {
+            if (appState.blocked) return;
+
+            try {
+                const response = await fetch(`${API_URL_30S}${Date.now()}`);
+                if (!response.ok) throw new Error(`API Error: ${response.status}`);
+                const data = await response.json();
+                const list = data?.data?.list;
+                if (!list || list.length < 10) return;
+
+                const latestApiPeriod = list[0].issueNumber;
+                const latestApiNumber = parseInt(list[0].number);
+                const latestApiResultType = getBiggSmallType(latestApiNumber);
+                
+                // Check result of pending prediction
+                if (appState.pendingPrediction && appState.pendingPrediction.period === latestApiPeriod) {
+                    const isPredictionTypeHit = appState.pendingPrediction.predictionType === latestApiResultType;
+                    const isPredictionNumberHit = appState.pendingPrediction.predictionNumber === latestApiNumber;
+
+                    appState.pendingPrediction.actual = latestApiResultType;
+                    appState.pendingPrediction.actualNumber = latestApiNumber;
+                    appState.pendingPrediction.confidence = appState.pendingPrediction.confidence || 50;
+
+                    if (!isPredictionTypeHit && isPredictionNumberHit) {
+                        appState.pendingPrediction.status = 'Jackpot';
+                        appState.wins++;
+                        appState.consecutiveWins++;
+                        appState.consecutiveLosses = 0;
+                        showNotification("Jackpot Win! 🎉", "win");
+                    } else if (isPredictionTypeHit) {
+                        appState.pendingPrediction.status = 'Win';
+                        appState.wins++;
+                        appState.consecutiveWins++;
+                        appState.consecutiveLosses = 0;
+                        showNotification("Prediction Win! ✔️", "win");
+                    } else {
+                        appState.pendingPrediction.status = 'Loss';
+                        appState.losses++;
+                        appState.consecutiveLosses++;
+                        appState.consecutiveWins = 0;
+                        showNotification("Prediction Lost ❌", "loss");
+                    }
+                    
+                    appState.predictionHistory.unshift(appState.pendingPrediction);
+                    appState.pendingPrediction = null;
+
+                    // Update quick stats
+                    updateQuickStats();
+                    
+                    // Check for 10 consecutive wins
+                    if (appState.consecutiveWins >= 10) {
+                        showNoticePopup();
+                    }
+                }
+
+                // Generate prediction for next period
+                if (appState.lastPeriod !== latestApiPeriod) {
+                    appState.lastPeriod = latestApiPeriod;
+                    const nextPeriod = String(BigInt(latestApiPeriod) + 1n);
+                    
+                    const prediction = getPrediction(list);
+                    
+                    elements.periodNumber.textContent = nextPeriod.slice(-5);
+                    updatePredictionUI(prediction.type, prediction.number);
+                    
+                    // Create new pending prediction
+                    appState.pendingPrediction = {
+                        period: nextPeriod,
+                        predictionType: prediction.type,
+                        predictionNumber: prediction.number,
+                        actual: null,
+                        actualNumber: null,
+                        status: 'Pending',
+                        confidence: prediction.confidence || 50,
+                        strategy: prediction.strategy || 'standard'
+                    };
+                    
+                    // Update charts
+                    updateCharts();
+                }
+            } catch (error) {
+                console.error("Failed to fetch Wingo 30s data:", error);
+                elements.periodNumber.textContent = "Error";
+                elements.predictionResult.innerHTML = '<i class="fas fa-exclamation-triangle"></i>';
+                elements.confidenceText.textContent = "Connection Error";
+            }
+        }
+
+        function startWingo30sTimer() {
+            if(appState.timerInterval) clearInterval(appState.timerInterval);
+            appState.timerInterval = setInterval(() => {
+                if (appState.blocked) {
+                    elements.timer.textContent = "--";
+                    return;
+                }
+                const sec = new Date().getSeconds();
+                const left = (30 - (sec % 30)) % 30;
+                elements.timer.textContent = left || 30;
+            }, 1000);
+        }
+
+        // UI Update Functions
+        function updateQuickStats() {
+            elements.quickWins.textContent = appState.wins;
+            elements.quickLosses.textContent = appState.losses;
+            
+            const total = appState.wins + appState.losses;
+            const accuracy = total > 0 ? Math.round((appState.wins / total) * 100) : 0;
+            elements.quickAccuracy.textContent = `${accuracy}%`;
+            
+            // Update analysis page stats
+            elements.analysisWins.textContent = appState.wins;
+            elements.analysisLosses.textContent = appState.losses;
+            
+            // Update accuracy metrics
+            const last5 = appState.predictionHistory.slice(0, 5);
+            const last5Wins = last5.filter(p => p.status === 'Win' || p.status === 'Jackpot').length;
+            const last5Accuracy = last5.length > 0 ? (last5Wins / last5.length) * 100 : 0;
+            
+            const last10 = appState.predictionHistory.slice(0, 10);
+            const last10Wins = last10.filter(p => p.status === 'Win' || p.status === 'Jackpot').length;
+            const last10Accuracy = last10.length > 0 ? (last10Wins / last10.length) * 100 : 0;
+            
+            elements.last5AccuracyBar.style.width = `${last5Accuracy}%`;
+            elements.last5AccuracyText.textContent = `${Math.round(last5Accuracy)}%`;
+            elements.last10AccuracyBar.style.width = `${last10Accuracy}%`;
+            elements.last10AccuracyText.textContent = `${Math.round(last10Accuracy)}%`;
+        }
+
+        function renderMyPredictionsHistory() {
+            elements.historyTable.innerHTML = '';
+            if (appState.predictionHistory.length > 0) {
+                appState.predictionHistory.slice(0, 20).forEach(item => {
+                    const row = document.createElement('tr');
+                    let statusClass = 'text-gray-400';
+                    if (item.status === 'Win') statusClass = 'text-green-500';
+                    if (item.status === 'Loss') statusClass = 'text-red-500';
+                    if (item.status === 'Jackpot') statusClass = 'text-yellow-400';
+                    
+                    const actualDisplay = item.actual ? `${item.actual} (${item.actualNumber})` : '...';
+                    const predictionColor = item.predictionType === 'BIGG' ? 'text-blue-400' : 'text-red-400';
+                    const actualColor = item.actual === 'BIGG' ? 'text-blue-400' : item.actual === 'SMALL' ? 'text-red-400' : 'text-gray-400';
+                    
+                    // Confidence indicator
+                    let confidenceClass = 'text-gray-400';
+                    let confidenceText = item.confidence ? `${item.confidence}%` : '--';
+                    if (item.confidence >= 80) confidenceClass = 'text-green-400';
+                    else if (item.confidence >= 60) confidenceClass = 'text-yellow-400';
+                    else if (item.confidence) confidenceClass = 'text-red-400';
+                    
+                    row.className = 'border-b border-gray-800 hover:bg-gray-800 transition-colors';
+                    row.innerHTML = `
+                        <td class="py-3 px-2">${item.period.slice(-5)}</td>
+                        <td class="py-3 px-2 text-center ${predictionColor} font-bold">${item.predictionType}, ${item.predictionNumber}</td>
+                        <td class="py-3 px-2 text-center ${actualColor} font-bold">${actualDisplay}</td>
+                        <td class="py-3 px-2 text-center ${statusClass} font-bold">${item.status}</td>
+                        <td class="py-3 px-2 text-center ${confidenceClass} font-bold">${confidenceText}</td>
+                    `;
+                    elements.historyTable.appendChild(row);
+                });
+            } else {
+                elements.historyTable.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-gray-500">No prediction history yet.</td></tr>';
+            }
+        }
+
+        // Notification Functions
+        function showNotification(message, type) {
+            if (appState.notificationTimeout) {
+                clearTimeout(appState.notificationTimeout);
+            }
+            elements.notificationPopup.textContent = message;
+            elements.notificationPopup.className = `fixed bottom-24 left-4 right-4 max-w-xs mx-auto px-4 py-3 rounded-lg shadow-lg z-40 transition-opacity duration-300 ${
+                type === 'win' ? 'bg-green-600' : 'bg-red-600'
+            }`;
+            elements.notificationPopup.classList.remove('hidden');
+            
+            appState.notificationTimeout = setTimeout(() => {
+                elements.notificationPopup.classList.add('hidden');
+            }, 3000);
+        }
+
+        function showNoticePopup() {
+            appState.blocked = true;
+            if(appState.fetchInterval) clearInterval(appState.fetchInterval);
+            if(appState.timerInterval) clearInterval(appState.timerInterval);
+
+            elements.periodNumber.textContent = "BLOCKED";
+            elements.predictionResult.textContent = "STOP";
+            elements.noticeModal.classList.remove('hidden');
+
+            appState.restartTimer = setTimeout(() => {
+                appState.blocked = false;
+                appState.consecutiveWins = 0;
+                showPage('dashboard-page');
+            }, 3600000);
+        }
+
+        // Page Navigation
+        function showPage(pageId) {
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.add('hidden');
+            });
+            document.getElementById(pageId).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            const activeNav = document.querySelector(`.nav-link[data-page="${pageId}"]`);
+            if (activeNav) {
+                activeNav.classList.add('active');
+            }
+
+            if (pageId === 'history-page') {
+                renderMyPredictionsHistory();
+            } else if (pageId === 'analysis-page') {
+                updateCharts();
+            }
+        }
+
+        // Event Listeners
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                const pageId = e.currentTarget.dataset.page;
+                showPage(pageId);
+            });
+        });
+
+        elements.closeModalBtn.addEventListener('click', () => {
+            elements.noticeModal.classList.add('hidden');
+            if (appState.blocked) {
+                if (!appState.fetchInterval) {
+                    appState.fetchInterval = setInterval(fetchWingo30sData, 3000);
+                }
+                if (!appState.timerInterval) {
+                    startWingo30sTimer();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
